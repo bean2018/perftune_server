@@ -1,0 +1,380 @@
+{
+  "target": "mysql",
+  "knobs": {
+    "innodb_buffer_pool_size": {
+      "value": "134217728",
+      "min": "67108864",
+      "max": "17179869184",
+      "unit": "B",
+      "description": "InnoDB 数据缓冲池大小。缓冲池是 InnoDB 最主要的内存消费者，通常应设为可用物理内存的 60-70%",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_log_buffer_size": {
+      "value": "16777216",
+      "min": "1048576",
+      "max": "1073741824",
+      "unit": "B",
+      "description": "写日志缓冲区的内存大小。写入密集型负载应增大，避免日志缓冲刷盘",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_log_file_size": {
+      "value": "50331648",
+      "min": "16777216",
+      "max": "1073741824",
+      "unit": "B",
+      "description": "每个 InnoDB 重做日志文件的大小。增大可减少 checkpoint 频率，但恢复时间变长",
+      "dynamic": false,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_flush_log_at_trx_commit": {
+      "value": "1",
+      "min": "0",
+      "max": "2",
+      "unit": "",
+      "description": "事务提交时日志刷盘策略。0/2 会丢数据，禁止在一致性要求高的场景调整",
+      "dynamic": true,
+      "group": "durability",
+      "risky": true,
+      "source": "official_docs"
+    },
+    "innodb_buffer_pool_instances": {
+      "value": "4",
+      "min": "1",
+      "max": "64",
+      "unit": "",
+      "description": "缓冲池实例数。多核高并发场景下增加实例可减少锁争用",
+      "dynamic": false,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_io_capacity": {
+      "value": "200",
+      "min": "100",
+      "max": "10000",
+      "unit": "",
+      "description": "后台刷脏的 IO 能力上限（页/秒）。SSD 环境通常设为 2000-10000",
+      "dynamic": true,
+      "group": "io",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_io_capacity_max": {
+      "value": "2000",
+      "min": "400",
+      "max": "20000",
+      "unit": "",
+      "description": "最大 IO 容量上限。当脏页比例激增时可临时提高，缓解刷脏风暴",
+      "dynamic": true,
+      "group": "io",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_read_io_threads": {
+      "value": "4",
+      "min": "1",
+      "max": "64",
+      "unit": "",
+      "description": "后台读 IO 线程数。NVMe 环境下增加到 8-16 通常有收益",
+      "dynamic": true,
+      "group": "io",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_write_io_threads": {
+      "value": "4",
+      "min": "1",
+      "max": "64",
+      "unit": "",
+      "description": "后台写 IO 线程数。写入密集场景增加可提升吞吐",
+      "dynamic": true,
+      "group": "io",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_thread_concurrency": {
+      "value": "0",
+      "min": "0",
+      "max": "1024",
+      "unit": "",
+      "description": "InnoDB 内部工作线程数。0 表示自动计算，通常不需要手动设置",
+      "dynamic": true,
+      "group": "concurrency",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_page_size": {
+      "value": "16384",
+      "min": "4096",
+      "max": "65536",
+      "unit": "",
+      "description": "InnoDB 页大小。初始化时确定，之后不可更改",
+      "dynamic": false,
+      "group": "memory",
+      "risky": true,
+      "source": "official_docs"
+    },
+    "sort_buffer_size": {
+      "value": "262144",
+      "min": "4096",
+      "max": "134217728",
+      "unit": "B",
+      "description": "单线程排序缓冲区大小。排序密集查询需要更大，内存消耗按连接数放大",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "join_buffer_size": {
+      "value": "262144",
+      "min": "1024",
+      "max": "134217728",
+      "unit": "B",
+      "description": "无索引表连接时使用的 join 缓冲区大小",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "tmp_table_size": {
+      "value": "16777216",
+      "min": "1024",
+      "max": "1073741824",
+      "unit": "B",
+      "description": "内部临时表最大大小。超过则落盘，显著影响性能",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "max_connections": {
+      "value": "151",
+      "min": "32",
+      "max": "10000",
+      "unit": "",
+      "description": "最大连接数。调整需与线程/内存资源匹配，否则会加剧争用",
+      "dynamic": true,
+      "group": "concurrency",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "thread_cache_size": {
+      "value": "9",
+      "min": "0",
+      "max": "512",
+      "unit": "",
+      "description": "线程缓存大小。连接频繁创建销毁时可增大，减少线程创建开销",
+      "dynamic": true,
+      "group": "concurrency",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "table_open_cache": {
+      "value": "2000",
+      "min": "64",
+      "max": "65536",
+      "unit": "",
+      "description": "打开表描述符的缓存大小。表数量多时应增大",
+      "dynamic": true,
+      "group": "concurrency",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "table_definition_cache": {
+      "value": "1400",
+      "min": "100",
+      "max": "8192",
+      "unit": "",
+      "description": "表结构缓存大小",
+      "dynamic": true,
+      "group": "concurrency",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "read_buffer_size": {
+      "value": "131072",
+      "min": "4096",
+      "max": "134217728",
+      "unit": "B",
+      "description": "全表扫描时单线程读取缓冲区大小",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "read_rnd_buffer_size": {
+      "value": "262144",
+      "min": "1024",
+      "max": "134217728",
+      "unit": "B",
+      "description": "随机读缓冲区大小",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "key_buffer_size": {
+      "value": "16777216",
+      "min": "1024",
+      "max": "1073741824",
+      "unit": "B",
+      "description": "MyISAM 索引缓冲区大小",
+      "dynamic": true,
+      "group": "memory",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_adaptive_hash_index": {
+      "value": "1",
+      "min": "0",
+      "max": "1",
+      "unit": "",
+      "description": "InnoDB 自适应哈希索引。高并发下可能导致争用，需要压测验证",
+      "dynamic": true,
+      "group": "engine",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_stats_persistent": {
+      "value": "1",
+      "min": "0",
+      "max": "1",
+      "unit": "",
+      "description": "持久化统计信息。关闭会导致执行计划不稳定",
+      "dynamic": true,
+      "group": "engine",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_stats_persistent_sample_pages": {
+      "value": "20",
+      "min": "1",
+      "max": "65535",
+      "unit": "",
+      "description": "统计信息采样页数。增大可提升统计准确度",
+      "dynamic": true,
+      "group": "engine",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_change_buffering": {
+      "value": "all",
+      "min": "none",
+      "max": "all",
+      "unit": "",
+      "description": "change buffer 策略。SSD 场景通常可设为 none",
+      "dynamic": true,
+      "group": "io",
+      "risky": false,
+      "source": "official_docs"
+    },
+    "innodb_doublewrite": {
+      "value": "1",
+      "min": "0",
+      "max": "1",
+      "unit": "",
+      "description": "doublewrite 缓冲。关闭会放大数据损坏风险，禁止调整",
+      "dynamic": true,
+      "group": "durability",
+      "risky": true,
+      "source": "official_docs"
+    },
+    "sync_binlog": {
+      "value": "1",
+      "min": "0",
+      "max": "1",
+      "unit": "",
+      "description": "binlog 刷盘策略。设为 0 会导致主从数据不一致，禁止调整",
+      "dynamic": true,
+      "group": "durability",
+      "risky": true,
+      "source": "official_docs"
+    },
+    "binlog_format": {
+      "value": "ROW",
+      "min": "ROW",
+      "max": "ROW",
+      "unit": "",
+      "description": "binlog 格式。变更会破坏复制兼容性，禁止调整",
+      "dynamic": false,
+      "group": "durability",
+      "risky": true,
+      "source": "official_docs"
+    },
+    "gtid_mode": {
+      "value": "ON",
+      "min": "ON",
+      "max": "ON",
+      "unit": "",
+      "description": "GTID 模式。变更不可回退，禁止调整",
+      "dynamic": false,
+      "group": "durability",
+      "risky": true,
+      "source": "official_docs"
+    }
+  },
+  "blacklist": [
+    "innodb_flush_log_at_trx_commit",
+    "innodb_doublewrite",
+    "sync_binlog",
+    "binlog_format",
+    "gtid_mode",
+    "innodb_page_size"
+  ],
+  "blacklist_reasons": {
+    "innodb_flush_log_at_trx_commit": "设为 0 或 2 会丢数据，破坏持久性保证",
+    "innodb_doublewrite": "关闭会放大数据损坏风险",
+    "sync_binlog": "设为 0 会导致主从数据不一致",
+    "binlog_format": "改变 binlog 格式会破坏复制兼容性",
+    "gtid_mode": "改变 GTID 模式无法回退",
+    "innodb_page_size": "初始化时确定，之后不可更改"
+  },
+  "groups": {
+    "memory": [
+      "innodb_buffer_pool_size",
+      "innodb_log_buffer_size",
+      "innodb_log_file_size",
+      "innodb_buffer_pool_instances",
+      "sort_buffer_size",
+      "join_buffer_size",
+      "tmp_table_size",
+      "read_buffer_size",
+      "read_rnd_buffer_size",
+      "key_buffer_size"
+    ],
+    "io": [
+      "innodb_io_capacity",
+      "innodb_io_capacity_max",
+      "innodb_read_io_threads",
+      "innodb_write_io_threads",
+      "innodb_change_buffering"
+    ],
+    "concurrency": [
+      "innodb_thread_concurrency",
+      "max_connections",
+      "thread_cache_size",
+      "table_open_cache",
+      "table_definition_cache"
+    ],
+    "engine": [
+      "innodb_adaptive_hash_index",
+      "innodb_stats_persistent",
+      "innodb_stats_persistent_sample_pages"
+    ],
+    "durability": [
+      "innodb_flush_log_at_trx_commit",
+      "innodb_doublewrite",
+      "sync_binlog",
+      "binlog_format",
+      "gtid_mode"
+    ]
+  }
+}

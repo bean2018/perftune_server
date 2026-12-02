@@ -1,0 +1,81 @@
+# perftune_server 默认配置
+# 优先级：内置默认 < ~/.perftune/config.yaml < perftune.local.yaml < 环境变量
+# 环境变量格式：PERFTUNE__<SECTION>__<KEY>=value
+
+L0:
+  isolation:
+    strategy: local_process
+    # 配置文件路径（local_process 策略）
+    config_paths:
+      - /etc/my.cnf
+    restart_cmd: "systemctl restart mysqld"
+    workdir: .perftune/isolation
+
+  rollback:
+    state_dir: .perftune/state
+    max_history: 200
+
+L1:
+  measurement:
+    repeats: 20
+    warmup_runs: 1
+    interleave_control: true
+    control_every: 3
+    discard_outliers: true
+    metric_aggregation: median
+    settle_sec: 0.0
+    min_success_ratio: 0.8
+    timeout_per_run: 3600
+
+  engine:
+    type: sysbench
+    # custom 引擎的指标提取规则
+    custom_patterns: []
+
+L2:
+  attribution:
+    min_confidence: 0.3
+    cpu_threshold: 85.0
+    memory_threshold: 90.0
+    io_threshold: 80.0
+    lock_threshold: 0.3
+    sample_interval: 1.0
+
+  ebpf:
+    enabled: true
+    timeout: 30
+
+L3:
+  optimizer:
+    strategy: hill_climbing
+    max_iterations: 50
+    max_evaluations: 200
+    budget_sec: 3600
+    exploration_ratio: 0.3
+    initial_samples: 8
+    seed: null
+    max_knobs: 20
+    shrink_ratio: 0.5
+    min_confidence: 0.3
+    require_significance: true
+    min_relative_improvement: 0.03
+    dry_run: false
+
+  llm:
+    enabled: false
+    base_url: ""
+    api_key: ""
+    model: ""
+
+L4:
+  orchestration:
+    auto_approve_below: medium
+    state_dir: .perftune/sessions
+
+  gateway:
+    host: 127.0.0.1
+    port: 8848
+
+  dashboard:
+    host: 127.0.0.1
+    port: 8849
